@@ -1,0 +1,9 @@
+node_modules
+dist
+.ssr
+.shots
+*.local
+.DS_Store
+
+lab
+lab.html
