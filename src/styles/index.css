@@ -101,23 +101,22 @@ button { font: inherit; font-stretch: inherit; color: inherit; background: none;
 .bar a, .bar button { min-height: 44px; display: inline-flex; align-items: center; gap: 0.35em; }
 .bar a:hover, .bar button:hover { color: var(--sodium); }
 .brand { font-weight: 700; font-stretch: 130%; font-size: 14px; white-space: nowrap; }
-html:not(.film) :is(.sound, .rail, .loader, .cursor, .sky, .readout, .parts, .cue, #track, .skills .hint) { display: none; }
+html:not(.film) :is(.sound, .rail, .loader, .cursor, .readout, .parts, .cue, .hint, .planets) { display: none; }
 
 html:not(.film) .scene { padding: clamp(64px, 11vh, 140px) var(--pad); max-width: 1500px; margin-inline: auto; }
 html:not(.film) .hero { min-height: 86svh; display: flex; flex-direction: column; justify-content: flex-end; gap: 26px; background: linear-gradient(transparent 35%, var(--graphite)), url('/stills/object.webp') 60% 40% / cover no-repeat; max-width: none; }
 html:not(.film) .name { font-size: clamp(44px, 12.2vw, 210px); }
 html:not(.film) .name .initial { display: none; }
-html:not(.film) .title { font-size: clamp(40px, 8vw, 128px); margin-bottom: 40px; }
-html:not(.film) .title .row { display: inline; white-space: normal; }
+html:not(.film) .title { font-size: clamp(36px, 8vw, 128px); margin-bottom: 40px; }
+html:not(.film) .row { white-space: normal; }
+html:not(.film) .title .row { display: inline; }
 html:not(.film) .story { display: grid; gap: 18px; max-width: 46ch; }
 html:not(.film) .about-object { margin-top: 36px; color: var(--ash); }
-html:not(.film) .skills .sky { display: block; }
 html:not(.film) .stars { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 0 32px; }
 html:not(.film) .star { border-top: 1px solid var(--line); padding: 12px 0 16px; }
 html:not(.film) .star button { pointer-events: none; font-size: 18px; font-weight: 600; }
 html:not(.film) .used { display: block; color: var(--ash); font-size: 14px; line-height: 1.45; }
-html:not(.film) .planets { display: none; }
-html:not(.film) :is(.experience, .projects, .proof) h2.vh { position: static; width: auto; height: auto; clip-path: none; font: 800 clamp(40px, 8vw, 128px) / 1 var(--display); font-stretch: 128%; margin-bottom: 48px; white-space: normal; }
+html:not(.film) :is(.experience, .projects, .proof) h2.vh { position: static; width: auto; height: auto; clip-path: none; font: 800 clamp(31px, 8vw, 128px) / 1 var(--display); font-stretch: 128%; margin-bottom: 48px; white-space: normal; }
 html:not(.film) :is(.gates, .figures) { display: grid; gap: 56px; }
 html:not(.film) .gate { display: grid; gap: 8px; max-width: 60ch; }
 html:not(.film) :is(.gate-title, .figure-title) { font-size: clamp(28px, 3.6vw, 52px); }
@@ -146,7 +145,7 @@ html:not(.film) .figure-value { font: 800 clamp(64px, 11vw, 180px) / 0.9 var(--d
 .schools .score { color: var(--sodium); font-weight: 600; }
 .certs li { padding: 7px 0; border-top: 1px solid var(--line); font-weight: 560; font-size: 15.5px; line-height: 1.4; }
 
-.contact .lead { max-width: 34ch; }
+.contact .lead { max-width: 30ch; }
 .cta { display: inline-flex; align-items: center; justify-content: space-between; gap: 34px; min-height: 92px; padding: 0 34px; border-radius: 26px; background: var(--sodium); color: var(--graphite); text-decoration: none; font: 800 clamp(24px, 2.3vw, 36px) / 1 var(--display); font-stretch: 122%; position: relative; isolation: isolate; overflow: hidden; }
 .cta::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--bone); transform: translateX(-101%); transition: transform 0.65s var(--glide); }
 .cta:hover::before, .cta:focus-visible::before { transform: none; }
@@ -158,6 +157,19 @@ html:not(.film) .figure-value { font: 800 clamp(64px, 11vw, 180px) / 0.9 var(--d
 .links { display: flex; flex-wrap: wrap; gap: 4px 30px; }
 .links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 520; }
 html:not(.film) .contact-text { display: grid; gap: 24px; justify-items: start; }
+@media (min-width: 900px) {
+  html:not(.film) .about { display: grid; grid-template-columns: 1fr; }
+  html:not(.film) .about-text { display: grid; grid-template-columns: 1.1fr 1fr; gap: 60px; align-items: end; }
+  html:not(.film) .about .title { margin: 0; font-size: clamp(36px, 6.4vw, 104px); }
+  html:not(.film) .gates { grid-template-columns: repeat(3, 1fr); gap: 44px; }
+  html:not(.film) .gate { align-content: start; border-top: 2px solid var(--bone); padding-top: 20px; }
+  html:not(.film) .gate-title { font-size: clamp(24px, 2.3vw, 38px); min-height: 2em; }
+  html:not(.film) .figures { grid-template-columns: repeat(6, 1fr); gap: 80px 44px; }
+  html:not(.film) .figure { grid-column: span 2; align-content: start; }
+  html:not(.film) .figure:nth-child(n + 4) { grid-column: span 3; }
+  html:not(.film) .figure-value { font-size: clamp(56px, 6vw, 108px); }
+  html:not(.film) .figure-title { font-size: clamp(24px, 2.2vw, 36px); }
+}
 
 /* ------------------------------------------------------------------
    2. The film
@@ -278,7 +290,7 @@ html:not(.film) .contact-text { display: grid; gap: 24px; justify-items: start; 
 .film .proof :is(.schools, .certs) { margin-top: 6px; }
 
 /* contact */
-.film .contact-text { position: absolute; left: var(--pad); top: 50%; translate: 0 -47%; width: min(48vw, 760px); }
+.film .contact-text { position: absolute; left: var(--pad); top: 50%; translate: 0 -47%; width: min(46vw, 760px); }
 .film .contact .title { font-size: clamp(46px, min(7.4vw, 14.5vh), 150px); margin-bottom: 0.24em; --w: 108; }
 .film .cta-wrap { margin: clamp(18px, 3.4vh, 34px) 0 clamp(14px, 2.4vh, 24px); }
 .film .links { margin-top: 6px; }
@@ -299,7 +311,8 @@ html:not(.film) .contact-text { display: grid; gap: 24px; justify-items: start; 
 .rail a i::before { content: ''; width: 9px; height: 9px; border-radius: 3px; background: var(--graphite); border: 2px solid var(--ash); transition: background 0.3s, border-color 0.3s, scale 0.5s var(--rise); }
 .rail a[aria-current] i::before { background: var(--sodium); border-color: var(--sodium); scale: 1.25; }
 .rail a span { font-size: 13px; font-weight: 560; white-space: nowrap; padding-right: 8px; opacity: 0; translate: 8px 0; transition: opacity 0.35s var(--rise), translate 0.5s var(--rise); text-shadow: 0 0 10px var(--graphite), 0 0 3px var(--graphite); }
-.rail:is(:hover, :focus-within) a span, .rail a[aria-current] span { opacity: 1; translate: 0; }
+.rail:focus-within a span, .rail a[aria-current] span { opacity: 1; translate: 0; }
+@media (hover: hover) { .rail:hover a span { opacity: 1; translate: 0; } }
 .rail:not(:hover, :focus-within) a:not([aria-current]) span { pointer-events: none; }
 
 /* loader */
@@ -392,7 +405,7 @@ html:not(.film) .case-top { min-height: 0; padding-top: 110px; }
   .film .cue-line { height: 34px; }
 
   .film .about-text { top: auto; translate: none; bottom: calc(var(--foot) + 4px); width: auto; right: var(--pad); }
-  .film .about .title { font-size: clamp(36px, 11vw, 84px); --w: 112; margin-bottom: 18px; }
+  .film .about .title { font-size: clamp(34px, min(11vw, 5.7svh), 84px); --w: 112; margin-bottom: 18px; }
   .film .story .lead { font-size: clamp(17px, 4.7vw, 24px); }
   .film .story { display: block; position: relative; height: 5.8em; font-size: clamp(17px, 4.7vw, 24px); }
   .film .story p { position: absolute; inset: 0 0 auto; }

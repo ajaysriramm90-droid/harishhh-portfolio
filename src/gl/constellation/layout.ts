@@ -30,9 +30,9 @@ const wideProjects: Record<ProjectId, P3> = {
   'nutri-scan': [0.35, -3.35, 1.1],
 };
 const tallProjects: Record<ProjectId, P3> = {
-  'solar-wind': [0, 5.6, 0],
-  'hire-sense': [0, 0, 0],
-  'nutri-scan': [0, -5.6, 0],
+  'solar-wind': [0, 5.9, 0],
+  'hire-sense': [0, 1.2, 0],
+  'nutri-scan': [0, -3.6, 0],
 };
 
 /** Order along the helix keeps each skill level with the projects it belongs to. */
@@ -56,7 +56,7 @@ export const nodes: Node[] = skills.map((s) => {
   const i = helix.indexOf(s.name);
   const w = wide[s.name];
   if (!w || i < 0) throw new Error(`No place in the constellation for "${s.name}"`);
-  return { name: s.name, wide: new Vector3(...w), angle: i * 2.39996 + 0.4, y: 8.7 - i * 0.6 };
+  return { name: s.name, wide: new Vector3(...w), angle: i * 2.39996 + 0.4, y: 8.9 - i * 0.52 };
 });
 
 export const projectAt = (id: ProjectId, tall: boolean) => new Vector3(...(tall ? tallProjects : wideProjects)[id]);

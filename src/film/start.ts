@@ -43,14 +43,6 @@ export function startFilm() {
   addEventListener('pointerover', over, { passive: true });
   addEventListener('click', click, { passive: true });
 
-  /* the back button closes a case study */
-  const pop = () => {
-    const k = caseFromHash();
-    if (k >= 0) void openCase(k, null, false);
-    else if (ui.get().open >= 0) void closeCase(true);
-  };
-  addEventListener('popstate', pop);
-
   /* keyboard users: focusing something off stage brings its moment on stage */
   const focus = (e: FocusEvent) => {
     const el = e.target as HTMLElement;
@@ -64,7 +56,7 @@ export function startFilm() {
 
   /* text, rebuilt when lines could break differently */
   let undo: (() => void) | null = null;
-  let width = innerWidth, height = innerHeight, timer = 0;
+  let width = innerWidth, height = innerHeight, timer = 0, keep: number | null = null;
   const compose = () => {
     undo?.();
     undo = composeText();
@@ -75,11 +67,17 @@ export function startFilm() {
     if (innerWidth === width && Math.abs(innerHeight - height) < 140) return;
     width = innerWidth;
     height = innerHeight;
+    // the film is measured in screens, so a new window size moves the scrollbar; hold on to the moment instead
+    keep ??= rig.T;
     clearTimeout(timer);
     timer = window.setTimeout(() => {
       compose();
       ScrollTrigger.refresh();
-    }, 220);
+      const T = keep ?? rig.T;
+      keep = null;
+      engine.flyTo(T, true);
+      rig.T = rig.target = T;
+    }, 260);
   };
   addEventListener('resize', resize);
 
@@ -97,7 +95,8 @@ export function startFilm() {
   });
 
   /** Called once the world exists. */
-  const open = (_p: Production) => {
+  const open = (p: Production) => {
+    if (import.meta.env.DEV) Object.assign(window, { __production: p });
     const tl = gsap.timeline();
     tl.to(rig, { gather: 1, duration: 0.9, ease: 'glide' });
     tl.add(() => root.classList.add('opening'), '+=0.12');
@@ -124,7 +123,6 @@ export function startFilm() {
       undo?.();
       removeEventListener('pointerover', over);
       removeEventListener('click', click);
-      removeEventListener('popstate', pop);
       removeEventListener('focusin', focus);
       removeEventListener('resize', resize);
       engine.stop();

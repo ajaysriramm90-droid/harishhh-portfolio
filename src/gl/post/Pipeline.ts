@@ -176,11 +176,16 @@ void main(){
 
 const COMPOSITE = /* glsl */ `${HEAD}
 uniform sampler2D tColor, tDof, tBloom, tFog, tShaft;
-uniform vec2 uAt, uRes;
+uniform vec2 uAt, uRes, uHazePx;
 uniform float uDofOn, uBlur, uAberration, uBloom, uShaft, uExposure, uVignette, uGrain, uFade, uTime;
 
 const mat3 IN = mat3(.59719, .07600, .02840, .35458, .90834, .13383, .04823, .01566, .83777);
 const mat3 OUT = mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602);
+// the haze is drawn small with a dithered pattern; four taps average that pattern away
+vec4 haze(sampler2D t, vec2 uv){
+  vec2 o = uHazePx;
+  return (texture(t, uv + o) + texture(t, uv - o) + texture(t, uv + vec2(o.x, -o.y)) + texture(t, uv + vec2(-o.x, o.y))) * .25;
+}
 vec3 aces(vec3 v){
   v = IN * v;
   vec3 a = v * (v + .0245786) - .000090537, b = v * (.983729 * v + .4329510) + .238081;
@@ -213,10 +218,10 @@ void main(){
     vec4 b = texture(tDof, uv);
     col = mix(col, b.rgb, smoothstep(.04, .2, b.a) * (1. - smoothstep(.0, .06, amount)));
   }
-  vec4 f = texture(tFog, uv);
+  vec4 f = haze(tFog, uv);
   col = col * f.a + f.rgb;
   col += texture(tBloom, uv).rgb * uBloom;
-  col += texture(tShaft, uv).rgb * uShaft;
+  if (uShaft > .002) col += haze(tShaft, uv).rgb * uShaft;
 
   col *= uExposure;
   float v = length((vUv - .5) * vec2(mix(1., uRes.x / uRes.y, .55), 1.));
@@ -288,7 +293,7 @@ export class Pipeline {
       shaft: mat(SHAFTS, { tBright: { value: null }, tFog: { value: null }, uAt: px() }, { SAMPLES: q.shaftSamples }),
       out: mat(COMPOSITE, {
         tColor: { value: null }, tDof: { value: null }, tBloom: { value: null }, tFog: { value: null }, tShaft: { value: null },
-        uAt: px(), uRes: px(), uDofOn: { value: 0 }, uBlur: { value: 0 }, uAberration: { value: 0 }, uBloom: { value: 1 }, uShaft: { value: 0 },
+        uAt: px(), uRes: px(), uHazePx: px(), uDofOn: { value: 0 }, uBlur: { value: 0 }, uAberration: { value: 0 }, uBloom: { value: 1 }, uShaft: { value: 0 },
         uExposure: { value: 1 }, uVignette: { value: 1 }, uGrain: { value: 0.03 }, uFade: { value: 1 }, uTime: { value: 0 },
       }, { SAMPLES: q.blurSamples }),
     };
@@ -405,6 +410,7 @@ export class Pipeline {
     o.tShaft.value = this.shaft.texture;
     o.uAt.value.set(0.5 + camera.projectionMatrix.elements[8] * -0.5, 0.5 + camera.projectionMatrix.elements[9] * -0.5);
     o.uRes.value.set(this.w, this.h);
+    o.uHazePx.value.set(0.85 / this.fog.width, 0.85 / this.fog.height);
     o.uDofOn.value = useDof ? 1 : 0;
     o.uBlur.value = lens.blur;
     o.uAberration.value = lens.aberration;

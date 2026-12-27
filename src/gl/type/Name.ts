@@ -80,7 +80,7 @@ export class Name3D {
     // the name always gets the full anisotropic metal, on every tier: it is the first thing anyone sees
     const metal = titanium({ ...q, name: 'mid' }, { tone: 0.92, scale: [0.34, 1.5], roughness: 0.3, bump: 0.3 });
     metal.side = DoubleSide;
-    metal.envMapIntensity = cut === 'tall' ? 1.5 : 1.15;
+    metal.envMapIntensity = cut === 'tall' ? 1.5 : 1.1;
     patch(metal, { key: 'name', uniforms, vertexHead: HEAD, normal: NORMAL, position: POSITION });
     this.solid = new Mesh(geo, metal);
     this.solid.frustumCulled = false;

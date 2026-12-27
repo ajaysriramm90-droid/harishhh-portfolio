@@ -5,6 +5,7 @@ import {
 import { FIGURE, GATE, SHOW } from '../film/scenes';
 import { anchor, rig } from '../film/rig';
 import { ui, useUI } from '../film/store';
+import { live } from './Chrome';
 import { openCase } from './cases';
 import { Arrow } from './icons';
 import { Magnetic } from './Magnetic';
@@ -110,7 +111,34 @@ export function Skills() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const pick = (i: number) => ui.set({ skill: i, project: -1 });
+  // Until someone reaches for it, the constellation explains itself: scrolling lights up a few skills in turn.
+  const tour = useRef({ taken: false, at: -1 });
+  const readout = useRef<HTMLDivElement>(null);
+  useEffect(
+    () =>
+      live.each(() => {
+        const t = tour.current, T = rig.T;
+        if (T < 8 || T > 11) t.taken = false;
+        if (t.taken) return;
+        const name = T < 9.35 || T > 10.22 ? '' : T < 9.66 ? 'Python' : T < 9.94 ? 'React' : 'TensorFlow';
+        const want = name ? skills.findIndex((s) => s.name === name) : -1;
+        if (want !== t.at) ui.set({ skill: (t.at = want), project: -1 });
+      }),
+    [],
+  );
+  const take = () => {
+    tour.current = { taken: true, at: -1 };
+    readout.current?.setAttribute('aria-live', 'polite');
+  };
+
+  const pick = (i: number) => {
+    take();
+    ui.set({ skill: i, project: -1 });
+  };
+  const pickProject = (k: number) => {
+    take();
+    ui.set({ project: k, skill: -1 });
+  };
   return (
     <section id="skills" className="scene skills" data-scene="skills" aria-labelledby="skills-title">
       <div className="skills-head">
@@ -120,7 +148,7 @@ export function Skills() {
           <span className="coarse">Tap a skill to see where it was used. Swipe sideways to turn.</span>
         </p>
       </div>
-      <div className="readout" aria-live="polite" data-on={skill >= 0 || project >= 0 ? '' : undefined}>
+      <div className="readout" ref={readout} data-on={skill >= 0 || project >= 0 ? '' : undefined}>
         {skill >= 0 && at && (
           <div key={skill}>
             <p className="readout-name">{skills[skill].name}</p>
@@ -191,11 +219,11 @@ export function Skills() {
               <button
                 type="button"
                 data-cursor=""
-                onPointerEnter={(e) => e.pointerType === 'mouse' && ui.set({ project: k, skill: -1 })}
+                onPointerEnter={(e) => e.pointerType === 'mouse' && pickProject(k)}
                 onPointerLeave={(e) => e.pointerType === 'mouse' && ui.set({ project: -1 })}
-                onFocus={(e) => e.currentTarget.matches(':focus-visible') && ui.set({ project: k, skill: -1 })}
+                onFocus={(e) => e.currentTarget.matches(':focus-visible') && pickProject(k)}
                 onBlur={() => ui.set({ project: -1 })}
-                onClick={() => ui.set({ project: k, skill: -1 })}
+                onClick={() => pickProject(k)}
               >
                 {p.short}
               </button>

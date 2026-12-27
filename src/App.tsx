@@ -3,7 +3,7 @@ import { FILM_LENGTH } from './film/scenes';
 import { ui, useUI } from './film/store';
 import type { Production } from './gl/Production';
 import { CaseStudy } from './ui/CaseStudy';
-import { caseFromHash, openCase } from './ui/cases';
+import { caseFromHash, closeCase, openCase } from './ui/cases';
 import { Cursor, Header, jump, Loader, Rail } from './ui/Chrome';
 import { About, Contact, Experience, Hero, Projects, Proof, Skills } from './ui/Scenes';
 
@@ -43,6 +43,17 @@ export function App() {
       gone = true;
       stop();
     };
+  }, []);
+
+  // the back button closes a case study, the forward button opens it again
+  useEffect(() => {
+    const pop = () => {
+      const k = caseFromHash();
+      if (k >= 0) void openCase(k, null, false);
+      else if (ui.get().open >= 0) void closeCase(true);
+    };
+    addEventListener('popstate', pop);
+    return () => removeEventListener('popstate', pop);
   }, []);
 
   const fail = () => {

@@ -75,6 +75,8 @@ export class Production {
   /** The low tier has no anisotropic highlights, so its lamps work a little harder. */
   private lift: number;
   private dead = false;
+  /** Raised when the device cannot keep up even at its lowest resolution. 1 drops depth of field, 2 drops shafts and reflections. */
+  thrift = 0;
 
   constructor(
     private gl: WebGLRenderer,
@@ -84,6 +86,8 @@ export class Production {
   ) {
     this.pipe = new Pipeline(gl, q);
     this.lift = q.name === 'low' ? 2 : 1;
+    // glass refracts a smaller copy of the scene: nobody can tell, and it halves the cost
+    gl.transmissionResolutionScale = q.name === 'high' ? 0.7 : 0.5;
     scene.background = new Color(0.0021, 0.0024, 0.0029);
     this.key.castShadow = q.shadow > 0;
     this.key.shadow.mapSize.set(q.shadow || 256, q.shadow || 256);
@@ -325,7 +329,8 @@ export class Production {
 
     /* ---- the object ---- */
     this.aperture.root.visible = p.objectOn;
-    this.stars.root.visible = p.objectOn && (T < 11.5 || T > END - 0.72);
+    this.aperture.bare(!this.built);
+    this.stars.root.visible = this.built && p.objectOn && (T < 11.5 || T > END - 0.72);
     if (early) {
       p.objectReveal = soft(seg(open, 0.02, 0.4));
       p.tilt *= soft(seg(open, 0.12, 0.7));
@@ -395,7 +400,7 @@ export class Production {
       const u = this.tiles.u;
       const on = p.tilesOn > 0.003;
       this.tiles.mesh.visible = on;
-      this.tiles.mirror.visible = on && this.q.mirror && p.tilesForm > 0.1 && D < 0.98;
+      this.tiles.mirror.visible = on && this.q.mirror && this.thrift < 2 && p.tilesForm > 0.1 && D < 0.98;
       u.uOn.value = p.tilesOn;
       u.uForm.value = p.tilesForm;
       u.uTime.value = t;
@@ -405,7 +410,7 @@ export class Production {
       u.uScatter.value = p.scatter;
       u.uPower.value = p.wallPower;
       u.uFlat.value = D;
-      u.uSeam.value = 0.4 * (1 - D);
+      u.uSeam.value = 0.26 * (1 - D);
       u.uShade.value = (1 - D) * soft(seg(T, 17.9, 18.4));
       this.ribs.update(p.tunnel, p.bendX, p.bendY, camera.position.z);
 
@@ -467,12 +472,12 @@ export class Production {
 
     const lens = this.lens;
     lens.focus = p.focus;
-    lens.bokeh = p.bokeh;
+    lens.bokeh = this.thrift > 0 ? 0 : p.bokeh;
     lens.fog = p.fog * (1 - D);
     lens.blur = clamp(Math.abs(rig.v) * p.rush * (1 - D)) * 0.85;
     lens.aberration = this.q.name === 'low' ? 0 : 0.0032 + Math.abs(rig.v) * 0.02;
     lens.bloom = p.bloom;
-    lens.shafts = p.shafts * mix(0.5, 1, open);
+    lens.shafts = this.thrift > 1 ? 0 : p.shafts * mix(0.5, 1, open);
     lens.shaftFrom.copy(this.lamps[0].pos);
     lens.exposure = p.exposure;
     lens.vignette = mix(0.62, 0.3, D);

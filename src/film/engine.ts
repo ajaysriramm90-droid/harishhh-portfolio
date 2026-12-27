@@ -117,6 +117,7 @@ class Engine {
 
   /** Flies to a moment in the film. Long trips take longer, but never tediously long. */
   flyTo(T: number, immediate = false) {
+    this.lenis?.resize(); // its cached limits may predate a rotation
     const max = document.documentElement.scrollHeight - innerHeight;
     const y = clamp(T / FILM_LENGTH) * max;
     const far = Math.abs(T - rig.T);

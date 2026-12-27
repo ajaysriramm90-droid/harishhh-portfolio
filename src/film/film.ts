@@ -106,7 +106,7 @@ export function makeFilm(L: Layout) {
   const figFov = 40;
   const figD = tall ? Math.max(9.4 / (reach(figFov) * aspect), 22) : clamp(31 / aspect, 18, 25);
   const endFov = 35;
-  const endD = tall ? Math.max(17 / (reach(endFov) * aspect * 0.98), 29) : clamp(46 / aspect, 25, 34);
+  const endD = tall ? Math.max(17 / (reach(endFov) * aspect * 0.98), 52) : clamp(46 / aspect, 25, 34);
 
   /** Orbit around the object: degrees off its axis, degrees above the horizon, distance. */
   const o = (turn: number, lift: number, d = 1) => {
@@ -364,7 +364,7 @@ export function makeFilm(L: Layout) {
       p.fog = 0.05 - 0.012 * window4(T, 1.8, 2.5, 3.2, 4.0) + 0.045 * p.tunnel + 0.12 * flash - 0.04 * window4(T, 17.8, 18.4, 24.2, 24.9) - 0.022 * window4(T, 4, 4.8, 10, 11);
       p.bloom = 0.2 + 0.05 * p.tunnel + 0.55 * flash;
       p.shafts = 0.3 * (1 - soft(seg(T, 2.5, 3.4))) + 0.16 * window4(T, 8, 9, 10.8, 11.4) + 0.12 * window4(T, 3.4, 4.4, 7, 8) + (end ? 0.26 * soft(seg(T, END + 0.88, END + 1.88)) : 0);
-      p.exposure = 1 + 1.7 * flash;
+      p.exposure = 1 + 1.7 * flash - 0.38 * window4(T, 1.15, 1.55, 1.8, 2.2);
       return p;
     },
   };

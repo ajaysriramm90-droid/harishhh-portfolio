@@ -83,6 +83,7 @@ export class Aperture {
   private e = new Euler();
   private v = new Vector3();
   private irisNow = -1;
+  private cage: Mesh;
 
   constructor(q: Quality) {
     const metal = dissolve(titanium(q, { scale: [1.3, 2.2], roughness: 0.33 }), this.reveal);
@@ -269,7 +270,7 @@ export class Aperture {
       h.rotateY((i * Math.PI) / 3);
       return h;
     }));
-    add(this.core, hoops, metalDark, false);
+    this.cage = add(this.core, hoops, metalDark, false);
     this.haloMat = new ShaderMaterial({
       uniforms: { uPower: { value: 1 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv * 2. - 1.; vec4 c = modelViewMatrix * vec4(0., 0., 0., 1.); float s = length(modelMatrix[0].xyz); gl_Position = projectionMatrix * (c + vec4(position.xy * s, 0., 0.)); }',
@@ -287,6 +288,12 @@ export class Aperture {
     this.eye.add(this.iris, this.core, this.rear);
     this.root.add(this.bezel, this.eye);
     this.root.scale.setScalar(SCALE);
+  }
+
+  /** While the shaders compile, only the light is shown; the metal joins once it is ready to draw without a hitch. */
+  bare(on: boolean) {
+    for (const g of [this.bezel, this.iris, this.rear, ...this.rings, ...this.lenses]) g.visible = !on;
+    this.cage.visible = !on;
   }
 
   private setIris(open: number, time: number) {

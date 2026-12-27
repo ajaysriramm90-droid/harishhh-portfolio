@@ -71,7 +71,7 @@ export function composeText() {
   /* Experience: the text hangs inside each ring and rushes past with it */
   all('.gate').forEach((g, k) => {
     const m = GATE[k];
-    tl.fromTo(g, { scale: 0.88 }, { scale: 1.17, ease: 'drift', duration: m.out - m.in + 0.12 }, m.in - 0.12);
+    tl.fromTo(g, { scale: tall ? 0.9 : 0.88 }, { scale: tall ? 1.03 : 1.17, ease: 'drift', duration: m.out - m.in + 0.12 }, m.in - 0.12);
     rise(m.in - 0.08, lines(one('.gate-when', g)));
     letters(m.in - 0.06, chars(one('.gate-title', g)), 0.14);
     rise(m.in + 0.03, lines(one('.gate-org', g)));
@@ -104,7 +104,12 @@ export function composeText() {
     const cells = rows.flatMap((r) => lines(r.childElementCount ? null : r)).concat(rows.flatMap((r) => (r.childElementCount ? [...r.children].flatMap((x) => lines(x as HTMLElement)) : [])));
     letters(m.in + 0.06, t, 0.08);
     if (l.length) rise(m.in + 0.14, l, 0.08, 0.24);
-    if (cells.length) rise(m.in + 0.12, cells, 0.24, 0.26);
+    if (cells.length) {
+      rise(m.in + 0.12, cells, 0.24, 0.26);
+      // the rules between rows come and go with their text
+      tl.fromTo(rows, { opacity: 0 }, { opacity: 1, ease: 'glide', duration: 0.16, stagger: { amount: 0.24 } }, m.in + 0.12);
+      tl.to(rows, { opacity: 0, ease: 'sink', duration: 0.12, stagger: { amount: 0.06 } }, m.out + 0.02);
+    }
     sink(m.out - 0.02, [...t, ...l, ...cells], 0.08, 0.14);
   });
 

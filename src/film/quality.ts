@@ -8,6 +8,8 @@ export interface Quality {
   name: TierName;
   dpr: number;
   minDpr: number;
+  /** Ceiling on pixels drawn per frame, whatever the size of the monitor. */
+  pixels: number;
   msaa: number;
   dof: boolean;
   fogSteps: number;
@@ -26,17 +28,17 @@ export interface Quality {
 
 export const TIERS: Record<TierName, Quality> = {
   high: {
-    name: 'high', dpr: 1.75, minDpr: 1, msaa: 4, dof: true, fogSteps: 14, shaftSamples: 40, bloomLevels: 6,
+    name: 'high', dpr: 1.75, minDpr: 1, pixels: 3.6e6, msaa: 4, dof: true, fogSteps: 14, shaftSamples: 40, bloomLevels: 6,
     blurSamples: 12, shadow: 2048, transmission: true, swarm: 256, dust: 5200,
     tiles: { wide: [56, 24], tall: [28, 44] }, worldScale: 1, mirror: true,
   },
   mid: {
-    name: 'mid', dpr: 1.5, minDpr: 0.9, msaa: 2, dof: true, fogSteps: 9, shaftSamples: 26, bloomLevels: 5,
+    name: 'mid', dpr: 1.5, minDpr: 0.85, pixels: 2.2e6, msaa: 2, dof: true, fogSteps: 9, shaftSamples: 26, bloomLevels: 5,
     blurSamples: 8, shadow: 1024, transmission: true, swarm: 192, dust: 3200,
     tiles: { wide: [48, 20], tall: [24, 38] }, worldScale: 0.8, mirror: true,
   },
   low: {
-    name: 'low', dpr: 1.35, minDpr: 0.75, msaa: 0, dof: false, fogSteps: 6, shaftSamples: 16, bloomLevels: 5,
+    name: 'low', dpr: 1.35, minDpr: 0.75, pixels: 1.1e6, msaa: 0, dof: false, fogSteps: 6, shaftSamples: 16, bloomLevels: 5,
     blurSamples: 5, shadow: 0, transmission: false, swarm: 144, dust: 1500,
     tiles: { wide: [40, 18], tall: [20, 32] }, worldScale: 0.65, mirror: true,
   },

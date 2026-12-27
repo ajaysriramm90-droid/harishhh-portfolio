@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PerspectiveCamera } from 'three';
 import { engine } from '../film/engine';
 import { detectQuality, type Quality } from '../film/quality';
+import { useUI } from '../film/store';
 import { Production } from './Production';
 
 interface Props {
@@ -13,7 +14,7 @@ interface Props {
 }
 
 /** Mounts the production in React Three Fiber and hands it one frame per engine tick. */
-function Show({ quality, dpr, onProgress, onReady, onFail }: Props & { quality: Quality; dpr: number }) {
+function Show({ quality, dpr, thrift, onProgress, onReady, onFail }: Props & { quality: Quality; dpr: number; thrift: number }) {
   const { gl, scene, camera, size, advance } = useThree();
   const production = useMemo(() => new Production(gl, scene, camera as PerspectiveCamera, quality), [gl, scene, camera, quality]);
   const started = useRef(false);
@@ -35,14 +36,21 @@ function Show({ quality, dpr, onProgress, onReady, onFail }: Props & { quality: 
     production.setSize(size.width, size.height, dpr);
     production.frame(0.0001);
   }, [production, size, dpr]);
+  useEffect(() => void (production.thrift = thrift), [production, thrift]);
   useFrame(() => production.frame(engine.dt), 1);
   return <primitive object={production.root} />;
 }
 
 export default function Stage(props: Props) {
   const quality = useMemo(detectQuality, []);
-  const top = Math.min(quality.dpr, typeof devicePixelRatio === 'number' ? Math.max(1, devicePixelRatio) : 1);
+  const ready = useUI((s) => s.phase === 'ready');
+  const top = useMemo(() => {
+    const fit = Math.sqrt(quality.pixels / (innerWidth * innerHeight));
+    return +Math.max(0.7, Math.min(quality.dpr, Math.max(1, devicePixelRatio), fit)).toFixed(2);
+  }, [quality]);
+  const floor = Math.min(quality.minDpr, top);
   const [dpr, setDpr] = useState(top);
+  const [thrift, setThrift] = useState(0);
   return (
     <Canvas
       className="stage"
@@ -56,16 +64,19 @@ export default function Stage(props: Props) {
       aria-hidden="true"
       tabIndex={-1}
     >
-      {/* Give up resolution before giving up frames. */}
-      <PerformanceMonitor
+      {/* Give up resolution first, then effects, and never frames. */}
+      {ready && <PerformanceMonitor
         ms={300}
         iterations={6}
         bounds={(hz) => (hz > 90 ? [58, 86] : [48, 57])}
         flipflops={4}
-        onDecline={() => setDpr((d) => Math.max(quality.minDpr, +(d - 0.2).toFixed(2)))}
+        onDecline={() => {
+          if (dpr > floor) setDpr(Math.max(floor, +(dpr - 0.2).toFixed(2)));
+          else setThrift((x) => Math.min(2, x + 1));
+        }}
         onIncline={() => setDpr((d) => Math.min(top, +(d + 0.1).toFixed(2)))}
-      />
-      <Show quality={quality} dpr={dpr} {...props} />
+      />}
+      <Show quality={quality} dpr={dpr} thrift={thrift} {...props} />
     </Canvas>
   );
 }

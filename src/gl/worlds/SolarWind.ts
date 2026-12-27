@@ -336,11 +336,18 @@ export async function solarWind({ q, env, tall }: WorldContext): Promise<World> 
       // from a survey altitude down to the ridge line, sun ahead
       eye.set(mix(15, 4, e) + s.pointerX * 1.6, mix(27, 11.5, e) + s.pointerY * 0.8 - s.read * 3.5, mix(47, 33, e) - s.read * 20);
       look.set(mix(-3, -10, e) + s.pointerX * 1.2, mix(1, 6.2, e) + s.read * 2, mix(-6, -28, e) - s.read * 14);
+      const narrow = tall || s.aspect < 1;
+      if (narrow) look.x -= 5;
       camera.position.copy(eye);
       camera.lookAt(look);
-      camera.fov = tall || s.aspect < 1 ? 56 : 38;
+      camera.fov = narrow ? 52 : 38;
       camera.aspect = s.aspect;
       camera.updateProjectionMatrix();
+      if (narrow) {
+        // the headline sits low on a phone, so the horizon moves up
+        camera.projectionMatrix.elements[9] = -0.36;
+        camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+      }
     },
   };
 }

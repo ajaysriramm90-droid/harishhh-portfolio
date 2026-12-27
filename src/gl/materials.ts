@@ -99,7 +99,7 @@ export function titanium(q: Quality, o: MetalOptions = {}) {
   };
   const metal = q.name === 'low' ? new MeshStandardMaterial(common) : new MeshPhysicalMaterial({ ...common, anisotropy: brushed ? 0.78 : 0, anisotropyRotation: Math.PI / 2 });
   // Slivers seen edge-on have no usable tangent. Give them a dark value instead of a dead pixel.
-  return patch(metal, { key: 'metal', output: 'if (any(isnan(outgoingLight)) || any(isinf(outgoingLight))) outgoingLight = vec3(.015); outgoingLight = min(outgoingLight, vec3(30.));' });
+  return patch(metal, { key: 'metal', output: 'if (any(isnan(outgoingLight)) || any(isinf(outgoingLight))) outgoingLight = vec3(.015); outgoingLight *= min(1., 24. / max(max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)), 1e-3));' });
 }
 
 /** Anodised, near-black metal for the parts that should recede. */
