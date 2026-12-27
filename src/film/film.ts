@@ -72,6 +72,9 @@ export interface Pose {
   /** Which project is on the wall, and how far the liquid front has travelled to the next one. */
   show: number;
   swap: number;
+  /** The project lens crossing in front of the wall: which one, and how far along. -1 when none is. */
+  lens: number;
+  lensAlong: number;
   worldP: number[];
   swarmOn: number;
   swarmFrom: number;
@@ -264,7 +267,7 @@ export function makeFilm(L: Layout) {
     eye: [], at: [], fov: 35, roll: 0, shiftX: 0, shiftY: 0, parallax: 1, focus: 10, bokeh: 0, fog: 0, bloom: 0.2, shafts: 0, exposure: 1, rush: 1,
     envTurn: 0, nameOn: true, nameOpen: 0, floor: 1, objectOn: true, objectAt: new Vector3(), objectReveal: 1, explode: 0, spin: 0, tilt: 1, iris: 0.5,
     core: 1, gaze: 1, ringOut: [0, 0, 0], lensOut: [0, 0, 0], strips: 5, cellsOut: 0, cellsLeave: 0, links: 0, helix: 0, tunnel: 0, bendX: 0, bendY: 0,
-    tilesOn: 0, tilesForm: 0, wallPower: 0, scatter: 0, show: 0, swap: 0, worldP: [0, 0, 0], swarmOn: 0, swarmFrom: 0, swarmTo: 1, swarmMix: 0,
+    tilesOn: 0, tilesForm: 0, wallPower: 0, scatter: 0, show: 0, swap: 0, lens: -1, lensAlong: 0, worldP: [0, 0, 0], swarmOn: 0, swarmFrom: 0, swarmTo: 1, swarmMix: 0,
     swarmFromAt: new Vector3(), swarmToAt: new Vector3(), carry: 0, dust: 1,
   };
   const l: number[] = [], f1: number[] = [];
@@ -296,7 +299,7 @@ export function makeFilm(L: Layout) {
       p.floor = end ? soft(seg(T, END + 0.58, END + 1.58)) : 1 - soft(seg(T, 1.55, 2.2));
 
       // --- the object
-      p.objectOn = T < 17.7 || T > END + 0.03;
+      p.objectOn = T < 17.12 || T > END + 0.03;
       if (end) p.objectAt.copy(B);
       else {
         p.objectAt.copy(A).lerp(H, glide(seg(T, 7.05, 8.3)));
@@ -335,6 +338,8 @@ export function makeFilm(L: Layout) {
       const s1 = seg(T, SHOW[0].out + 0.03, SHOW[1].in + 0.32), s2 = seg(T, SHOW[1].out + 0.03, SHOW[2].in + 0.32);
       p.show = s2 > 0 ? 1 : 0;
       p.swap = soft(s2 > 0 ? s2 : s1);
+      p.lens = T > 17.12 && T < 18.45 ? 0 : p.swap > 0.001 && p.swap < 0.999 ? p.show + 1 : -1;
+      p.lensAlong = p.lens === 0 ? seg(T, 17.12, 18.45) : p.swap;
       SHOW.forEach((s, i) => (p.worldP[i] = seg(T, s.in - 0.35, s.out + 0.4)));
 
       // --- the particles

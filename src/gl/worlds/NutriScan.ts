@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, type BufferGeometry, BufferAttribute, Vector2, Color, DataTexture, DirectionalLight, DoubleSide, Group, LinearFilter,
+  AdditiveBlending, type BufferGeometry, Vector2, Color, DataTexture, DirectionalLight, DoubleSide, Group, LinearFilter,
   LinearMipmapLinearFilter, type Material, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, RepeatWrapping,
   RGBAFormat, Fog, Scene, ShaderMaterial, SphereGeometry, TorusGeometry, Vector3, CylinderGeometry,
 } from 'three';
@@ -356,7 +356,6 @@ export async function nutriScan({ q, env, tall }: WorldContext): Promise<World> 
   const tmp = new Vector3();
   const mix = (a: number, b: number, t: number) => a + (b - a) * t;
   const ease = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t * t * t * (t * (t * 6 - 15) + 10));
-  void BufferAttribute;
   return {
     scene,
     camera,

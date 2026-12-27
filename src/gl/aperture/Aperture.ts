@@ -296,6 +296,21 @@ export class Aperture {
     this.cage.visible = !on;
   }
 
+  /** One project lens on its own, out of the object, held somewhere in the world. */
+  solo(k: number, at: Vector3, size: number, turnX: number, turnY: number) {
+    this.bare(true);
+    this.core.visible = false;
+    this.reveal.value = 1;
+    this.root.position.copy(at);
+    this.eye.quaternion.identity();
+    const g = this.lenses[k];
+    g.visible = true;
+    g.position.set(0, 0, 0);
+    g.rotation.set(turnX, turnY, turnX * 2);
+    g.scale.setScalar(size);
+    this.root.updateMatrixWorld(true);
+  }
+
   private setIris(open: number, time: number) {
     const n = this.blades.count;
     const swing = MathUtils.degToRad(MathUtils.lerp(45.5, 4, open));

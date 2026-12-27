@@ -20,8 +20,9 @@ function Study({ k }: { k: number }) {
 
   useEffect(() => {
     const el = box.current!;
-    const opened = document.activeElement;
-    el.querySelector<HTMLElement>('.case-close')?.focus({ preventScroll: true });
+    // people using a keyboard see where they landed; a click does not need a ring around the close button
+    const byKey = !!document.querySelector(':focus-visible');
+    el.querySelector<HTMLElement>('.case-close')?.focus({ preventScroll: true, focusVisible: byKey } as FocusOptions);
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') return void closeCase();
       if (e.key !== 'Tab') return;
@@ -53,7 +54,6 @@ function Study({ k }: { k: number }) {
       seen.disconnect();
       removeEventListener('keydown', key);
       el.removeEventListener('scroll', read);
-      void opened;
     };
   }, [film]);
 

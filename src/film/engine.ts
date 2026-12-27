@@ -32,8 +32,6 @@ class Engine {
   private last = 0;
   private touch = false;
   dt = 1 / 60;
-  /** Set by the test harness to step frames by hand. */
-  hold = false;
 
   start() {
     this.touch = matchMedia('(pointer: coarse)').matches;
@@ -75,7 +73,6 @@ class Engine {
   private tick = (time: number) => {
     const dt = (this.dt = Math.min(0.1, Math.max(0.001, time - this.last)));
     this.last = time;
-    if (this.hold) return;
     this.lenis?.raf(time * 1000);
     const before = rig.T;
     // the wheel is already smoothed by Lenis; fingers scroll natively, so the film adds the inertia

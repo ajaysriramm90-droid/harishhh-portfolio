@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, BackSide, BoxGeometry, BufferGeometry, Color, CylinderGeometry, DataTexture, DataUtils, DirectionalLight, DoubleSide, Group,
+  AdditiveBlending, BackSide, BoxGeometry, BufferGeometry, CylinderGeometry, DataTexture, DataUtils, DirectionalLight, DoubleSide, Group,
   HalfFloatType, InstancedBufferAttribute, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, Object3D, PerspectiveCamera,
   PlaneGeometry, RGBAFormat, Scene, ShaderMaterial, SphereGeometry, UnsignedByteType, Vector3,
 } from 'three';
@@ -367,4 +367,3 @@ function bladeShape() {
   g.computeVertexNormals();
   return g.toNonIndexed();
 }
-void Color;

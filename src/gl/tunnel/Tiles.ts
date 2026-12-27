@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, Color, InstancedBufferAttribute, InstancedBufferGeometry, type IUniform, Mesh, ShaderMaterial, type Texture, Vector2,
+  BoxGeometry, InstancedBufferAttribute, InstancedBufferGeometry, type IUniform, Mesh, ShaderMaterial, type Texture, Vector2,
   Vector3, Vector4,
 } from 'three';
 import { HASH, NOISE } from '../shader/chunks';
@@ -221,6 +221,5 @@ export class Tiles {
     this.mirror = new Mesh(g, make(true));
     this.mirror.material.side = 1; // mirrored winding
     for (const m of [this.mesh, this.mirror]) m.frustumCulled = false;
-    void Color;
   }
 }

@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { FILM_LENGTH } from './film/scenes';
 import { ui, useUI } from './film/store';
-import type { Production } from './gl/Production';
 import { CaseStudy } from './ui/CaseStudy';
 import { caseFromHash, closeCase, openCase } from './ui/cases';
 import { Cursor, Header, jump, Loader, Rail } from './ui/Chrome';
@@ -16,7 +15,7 @@ const Stage = lazy(() => import('./gl/Stage'));
 export function App() {
   const mode = useUI((s) => s.mode);
   const open = useUI((s) => s.open >= 0);
-  const [film, setFilm] = useState<{ open: (p: Production) => void } | null>(null);
+  const [film, setFilm] = useState<{ open: () => void } | null>(null);
 
   useEffect(() => {
     const root = document.documentElement;

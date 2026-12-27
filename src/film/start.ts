@@ -1,9 +1,8 @@
-import type { Production } from '../gl/Production';
 import { caseFromHash, closeCase, flight, openCase } from '../ui/cases';
 import { live } from '../ui/Chrome';
 import { engine, gsap, ScrollTrigger, SplitText } from './engine';
 import { rig } from './rig';
-import { FILM_LENGTH, SCENES } from './scenes';
+import { SCENES } from './scenes';
 import { sound } from './sound';
 import { ui } from './store';
 import { composeText } from './text';
@@ -12,7 +11,6 @@ import { composeText } from './text';
 export function startFilm() {
   const root = document.documentElement;
   engine.start();
-  if (import.meta.env.DEV) Object.assign(window, { __rig: rig, __engine: engine, __ui: ui });
   const offs: (() => void)[] = [engine.each(live.run), engine.each(() => sound.follow())];
 
   live.fly = (id) => {
@@ -95,8 +93,7 @@ export function startFilm() {
   });
 
   /** Called once the world exists. */
-  const open = (p: Production) => {
-    if (import.meta.env.DEV) Object.assign(window, { __production: p });
+  const open = () => {
     const tl = gsap.timeline();
     tl.to(rig, { gather: 1, duration: 0.9, ease: 'glide' });
     tl.add(() => root.classList.add('opening'), '+=0.12');
@@ -129,5 +126,3 @@ export function startFilm() {
     },
   };
 }
-
-export { FILM_LENGTH };

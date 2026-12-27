@@ -40,8 +40,8 @@ export function composeText() {
   };
 
   /* Name */
-  tl.to('.hero-text', { yPercent: -70, autoAlpha: 0, ease: 'sink', duration: 0.42 }, 0.2);
-  tl.to('.cue', { y: 60, autoAlpha: 0, ease: 'sink', duration: 0.3 }, 0.1);
+  tl.to('.hero-text', { yPercent: -70, opacity: 0, ease: 'sink', duration: 0.42 }, 0.2);
+  tl.to('.cue-in', { y: 60, opacity: 0, ease: 'sink', duration: 0.3 }, 0.1);
 
   /* About: one thought at a time while the parts turn */
   const title = chars(one('.about .title'));
@@ -70,15 +70,16 @@ export function composeText() {
 
   /* Experience: the text hangs inside each ring and rushes past with it */
   all('.gate').forEach((g, k) => {
-    const m = GATE[k];
-    tl.fromTo(g, { scale: tall ? 0.9 : 0.88 }, { scale: tall ? 1.03 : 1.17, ease: 'drift', duration: m.out - m.in + 0.12 }, m.in - 0.12);
+    // the class on .gate says whether it is on stage; everything that moves is inside it
+    const m = GATE[k], inner = one('.gate-in', g)!;
+    tl.fromTo(inner, { scale: tall ? 0.9 : 0.88 }, { scale: tall ? 1.03 : 1.17, ease: 'drift', duration: m.out - m.in + 0.12 }, m.in - 0.12);
     rise(m.in - 0.08, lines(one('.gate-when', g)));
     letters(m.in - 0.06, chars(one('.gate-title', g)), 0.14);
     rise(m.in + 0.03, lines(one('.gate-org', g)));
     rise(m.in + 0.08, all('.gate-figure > *', g), 0.05);
     rise(m.in + 0.12, lines(one('.gate-text', g)));
-    tl.to(g, { scale: 5.5, ease: 'sink', duration: 0.27 }, m.out);
-    tl.to(g, { opacity: 0, ease: 'sink', duration: 0.2 }, m.out + 0.04);
+    tl.to(inner, { scale: 5.5, ease: 'sink', duration: 0.27 }, m.out);
+    tl.to(inner, { opacity: 0, ease: 'sink', duration: 0.2 }, m.out + 0.04);
   });
 
   /* Projects */

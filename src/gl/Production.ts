@@ -1,5 +1,5 @@
 import {
-  Color, Group, MathUtils, Matrix4, type PerspectiveCamera, PointLight, type Scene, SpotLight, type Texture, Vector2, Vector3, Vector4,
+  Color, Group, Matrix4, type PerspectiveCamera, PointLight, type Scene, SpotLight, type Texture, Vector2, Vector3, Vector4,
   type WebGLRenderer,
 } from 'three';
 import { proof, skills } from '../data/profile';
@@ -144,7 +144,6 @@ export class Production {
     proof.forEach((x, i) => this.swarm.glyph(i, x.glyphs, this.tall ? 8.8 : 13, this.tall ? 5 : 6.2, this.tall ? 108 : 125));
     this.swarm.upload();
     await step(0.6);
-    if (import.meta.env.DEV && location.search.includes('fast')) this.built = true;
     const makers = await Promise.all([import('./worlds/SolarWind'), import('./worlds/NutriScan'), import('./worlds/HireSense')]);
     const ctx = { renderer: this.gl, env: this.env, q: this.q, tall: this.tall };
     for (const [i, make] of [makers[0].solarWind, makers[1].nutriScan, makers[2].hireSense].entries()) {
@@ -154,7 +153,6 @@ export class Production {
       await step(0.6 + (i + 1) * 0.09);
     }
     this.sizeScreens();
-    if (import.meta.env.DEV && location.search.includes('fast')) return;
     // compile for the buffers these scenes are really drawn into, off the main thread where the driver allows
     this.gl.setRenderTarget(this.pipe.main);
     const jobs = [this.gl.compileAsync(this.scene, this.camera), ...this.screens.map((s) => this.gl.compileAsync(s.world.scene, s.world.camera))];
@@ -328,7 +326,8 @@ export class Production {
     rig.handWorld.copy(this.handAt);
 
     /* ---- the object ---- */
-    this.aperture.root.visible = p.objectOn;
+    const solo = !p.objectOn && p.lens >= 0 && this.built && D < 0.02;
+    this.aperture.root.visible = p.objectOn || solo;
     this.aperture.bare(!this.built);
     this.stars.root.visible = this.built && p.objectOn && (T < 11.5 || T > END - 0.72);
     if (early) {
@@ -338,6 +337,7 @@ export class Production {
       p.iris = mix(0.02, p.iris, soft(seg(open, 0.02, 0.5)));
     }
     if (p.objectOn) {
+      this.aperture.core.visible = true;
       this.poseObject(p);
       this.aperture.root.updateMatrixWorld(true);
       projects.forEach((_, k) => this.aperture.lenses[k].getWorldPosition(this.stars.projectPos[k]));
@@ -345,6 +345,21 @@ export class Production {
         { out: p.cellsOut, leave: p.cellsLeave, links: p.links, center: PLACE.stars, tall: this.tall, turn: p.helix + rig.drag, time: t, glow: soft(p.objectReveal) },
         w, h, dpr, dt,
       );
+    }
+    if (solo) {
+      // The lens of the next project crosses the wall and the picture changes behind it. It rides on the line
+      // from the camera to the liquid front, so the two stay together from any angle.
+      const { width: ww, height: wh } = this.wall, s = p.lensAlong, wallZ = PLACE.wall.z;
+      const size = this.tall ? 0.78 : 1.32;
+      if (p.lens === 0) {
+        const fly = soft(seg(s, 0, 0.62)), leave = soft(seg(s, 0.58, 1));
+        this.b.set(mix(0, ww * 0.72, leave), mix(0, wh * 0.16, leave), mix(camera.position.z - 7, wallZ + 5.5, fly));
+      } else {
+        const front = (s * (ww / wh + 1.3) - 0.65) * wh - ww / 2;
+        this.c.set(front, Math.sin(s * Math.PI) * wh * 0.1 * (p.lens === 1 ? 1 : -1), wallZ);
+        this.b.lerpVectors(camera.position, this.c, 0.66);
+      }
+      this.aperture.solo(p.lens, this.b, size * (p.lens === 1 ? 1.34 : p.lens === 2 ? 1.13 : 1), Math.sin(s * 5) * 0.32, mix(0.7, -0.7, s));
     }
     this.aperture.core.getWorldPosition(this.lamps[0].pos);
 
@@ -461,10 +476,10 @@ export class Production {
         pointer: this.handAt, push: figures && rig.touched ? 0.12 + this.stir : 0,
       }, camera, w * dpr, h * dpr, dt, this.screens[2]?.target.texture ?? null);
     }
-    this.dust.update(p.dust * (early ? 0.35 + 0.65 * open : 1), camera, this.lamps[0].pos, p.focus, 0.4, t, w * dpr, h * dpr, dt);
+    this.dust.update(p.dust * (early ? 0.35 + 0.65 * open : 1), this.lamps[0].pos, p.focus, 0.4, t, w * dpr, h * dpr, dt);
 
     /* ---- the haze ---- */
-    this.lamps[0].power = (p.objectOn ? 0.62 : 0) * p.core * (T > END - 0.72 ? 0.42 : T > 3.4 && T < 8 ? 0.6 : 1);
+    this.lamps[0].power = (p.objectOn ? 0.62 : 0) * p.core * (T > END - 0.72 ? 0.3 : T > 3.4 && T < 8 ? 0.6 : 1);
     this.lamps[1].pos.copy(this.hand.position);
     this.lamps[1].power = nameOn ? 0.09 * nearName * soft(seg(open, 0.5, 1)) : 0;
     this.lamps[2].pos.set(0, 0, T < 17 ? camera.position.z - 120 : PLACE.wall.z);
@@ -554,10 +569,6 @@ export class Production {
     }
   }
 
-  get stats() {
-    return { ...this.gl.info.render, programs: this.gl.info.programs?.length ?? 0, geometries: this.gl.info.memory.geometries, textures: this.gl.info.memory.textures };
-  }
-
   dispose() {
     this.dead = true;
     this.pipe.dispose();
@@ -574,4 +585,3 @@ const REST_POSE: Pose = {
   ...makeFilm({ aspect: 1.6, tall: false, wall: { width: 18, height: 10.5 }, name: { portal: new Vector3(-3.3, 1, 0), width: 14.2, height: 3.7 } }).pose(0),
   tilt: 0, iris: 0.02, gaze: 0, objectAt: PLACE.objectA.clone(),
 };
-void MathUtils;

@@ -120,8 +120,8 @@ export const projects: Project[] = [
     steps: [
       { title: 'Score the site', text: 'Every candidate location gets a suitability score for renewable deployment.' },
       { title: 'Forecast the energy', text: 'Models estimate what the site would generate.' },
-      { title: 'Run the financials', text: 'The forecast feeds a financial analysis of the deployment.' },
-      { title: 'Recommend', text: 'The platform turns the results into automated site recommendations.' },
+      { title: 'Run the financials', text: 'A financial analysis covers the money side of the deployment.' },
+      { title: 'Recommend', text: 'The platform produces automated site recommendations.' },
     ],
     closing: 'Four questions about one piece of land, answered in one place.',
   },

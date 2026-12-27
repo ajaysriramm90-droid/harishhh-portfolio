@@ -37,8 +37,10 @@ export function Hero() {
         </p>
       </div>
       <a className="cue" href="#about" data-cursor="Fly in">
-        <span className="cue-line" aria-hidden="true" />
-        Scroll to fly in
+        <span className="cue-in">
+          <span className="cue-line" aria-hidden="true" />
+          Scroll to fly in
+        </span>
       </a>
     </section>
   );
@@ -244,15 +246,17 @@ export function Experience() {
       <ol className="gates">
         {roles.map((r, k) => (
           <li key={r.id} className="gate" data-gate={k} data-at={GATE[k].hold}>
-            <p className="gate-when mono">
-              <time dateTime={r.from}>{r.when}</time>
-            </p>
-            <h3 className="gate-title kinetic">{r.title}</h3>
-            <p className="gate-org">{r.org}</p>
-            <p className="gate-figure">
-              <b>{r.figure}</b> <span>{r.figureLabel}</span>
-            </p>
-            <p className="gate-text">{r.text}</p>
+            <div className="gate-in">
+              <p className="gate-when mono">
+                <time dateTime={r.from}>{r.when}</time>
+              </p>
+              <h3 className="gate-title kinetic">{r.title}</h3>
+              <p className="gate-org">{r.org}</p>
+              <p className="gate-figure">
+                <b>{r.figure}</b> <span>{r.figureLabel}</span>
+              </p>
+              <p className="gate-text">{r.text}</p>
+            </div>
           </li>
         ))}
       </ol>
@@ -274,7 +278,15 @@ export function Projects() {
       </h2>
       <ol className="shows">
         {projects.map((p, k) => (
-          <li key={p.id} className={`show show-${p.id}`} data-show={k} data-at={SHOW[k].hold}>
+          <li
+            key={p.id}
+            className={`show show-${p.id}`}
+            data-show={k}
+            data-at={SHOW[k].hold}
+            data-cursor="Open"
+            // in the film the whole picture is the way in; the button is there for everyone else
+            onClick={(e) => ui.get().mode === 'film' && !(e.target as Element).closest('button') && openCase(k, e.currentTarget.querySelector<HTMLElement>('.open'))}
+          >
             <img className="still-only" src={`./stills/${p.id}.webp`} alt="" loading="lazy" width={1600} height={900} />
             <div className="show-text">
               <Title as="h3" lines={display[p.id]} className={p.id === 'solar-wind' ? 'long' : ''} />

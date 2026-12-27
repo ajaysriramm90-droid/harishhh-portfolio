@@ -1,6 +1,6 @@
 import {
   AdditiveBlending, BufferAttribute, Color, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedBufferGeometry,
-  InstancedMesh, MathUtils, Matrix4, Mesh, type MeshStandardMaterial, Object3D, Quaternion, ShaderMaterial,
+  InstancedMesh, MathUtils, Mesh, type MeshStandardMaterial, Object3D, Quaternion, ShaderMaterial,
   SphereGeometry, Vector3,
 } from 'three';
 import { projects, skills, type ProjectId } from '../../data/profile';
@@ -47,7 +47,6 @@ export class Constellation {
   private heat: InstancedBufferAttribute;
   private lit: Float32Array;
   private d = new Object3D();
-  private m = new Matrix4();
   private home = new Vector3();
   private v = new Vector3();
   private mid = new Vector3();
@@ -237,6 +236,5 @@ export class Constellation {
     u.uOn.value = s.links;
     u.uTime.value = s.time;
     (u.uRes.value as Vector3).set(width, height, dpr);
-    void this.m;
   }
 }

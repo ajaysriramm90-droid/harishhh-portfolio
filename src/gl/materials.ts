@@ -1,5 +1,5 @@
 import {
-  Color, DoubleSide, type IUniform, type Material, MeshPhysicalMaterial, MeshStandardMaterial, ShaderMaterial, Vector2,
+  AdditiveBlending, Color, type IUniform, type Material, MeshPhysicalMaterial, MeshStandardMaterial, ShaderMaterial, Vector2,
 } from 'three';
 import type { Quality } from '../film/quality';
 import { brushedMetal, noiseVolume } from './textures';
@@ -107,19 +107,23 @@ export function anodised(q: Quality, tone = 0.055, roughness = 0.42) {
   return titanium(q, { tint: [1, 1.03, 1.1], tone, roughness, bump: 0.12 });
 }
 
-/** Multi-coated optical glass. The film interference gives the amber and green lens reflections. */
+/** Optical thickness of the lens coating in nanometres. At this value the film reinforces sodium light and nothing violet. */
+const COATING = 450;
+
+/** Coated optical glass. The interference in the film is what turns a white lamp amber in the reflection. */
 export function opticalGlass(q: Quality, thickness = 0.6) {
   if (!q.transmission) {
+    // Phones: no refraction pass. Black glass that only adds its reflections reads as perfectly clear.
     return new MeshPhysicalMaterial({
-      color: '#ffffff', metalness: 0, roughness: 0.02, transparent: true, opacity: 0.16, envMapIntensity: 1.6,
-      specularIntensity: 1, ior: 1.7, side: DoubleSide, depthWrite: false,
-      iridescence: 0.9, iridescenceIOR: 1.7, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: 420,
+      color: '#000000', metalness: 0, roughness: 0.03, transparent: true, blending: AdditiveBlending, envMapIntensity: 0.75,
+      specularIntensity: 1, ior: 1.6, depthWrite: false,
+      iridescence: 0.9, iridescenceIOR: 1.7, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: COATING / 1.7,
     });
   }
   return new MeshPhysicalMaterial({
     color: '#ffffff', metalness: 0, roughness: 0.015, transmission: 1, thickness, ior: 1.52, dispersion: 4,
     attenuationColor: new Color('#ffd9a8'), attenuationDistance: 6, envMapIntensity: 1.25, specularIntensity: 1,
-    iridescence: 0.75, iridescenceIOR: 1.8, iridescenceThicknessMinimum: 190, iridescenceThicknessMaximum: 430,
+    iridescence: 0.75, iridescenceIOR: 1.8, iridescenceThicknessMinimum: 190, iridescenceThicknessMaximum: COATING / 1.8,
   });
 }
 

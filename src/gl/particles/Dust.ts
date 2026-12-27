@@ -65,7 +65,7 @@ export class Dust {
     this.mesh.renderOrder = 9;
   }
 
-  update(on: number, camera: PerspectiveCamera, lamp: Vector3, focus: number, bokeh: number, time: number, w: number, h: number, dt: number) {
+  update(on: number, lamp: Vector3, focus: number, bokeh: number, time: number, w: number, h: number, dt: number) {
     const u = this.u;
     this.mesh.visible = on > 0.002;
     u.uOn.value = on;
@@ -75,7 +75,6 @@ export class Dust {
     u.uLamp.value.copy(lamp);
     u.uRes.value.set(w, h);
     u.uShutter.value = Math.min(2.4, 0.014 / Math.max(dt, 0.004));
-    void camera;
   }
 
   track(camera: PerspectiveCamera) {

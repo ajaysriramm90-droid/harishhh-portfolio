@@ -9,7 +9,7 @@ import { Production } from './Production';
 
 interface Props {
   onProgress: (p: number) => void;
-  onReady: (production: Production) => void;
+  onReady: () => void;
   onFail: () => void;
 }
 
@@ -22,8 +22,7 @@ function Show({ quality, dpr, thrift, onProgress, onReady, onFail }: Props & { q
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    if (import.meta.env.DEV) (window as unknown as { __film?: (p: Production) => void }).__film?.(production);
-    production.build(size.width, size.height, onProgress).then(() => onReady(production), (e) => {
+    production.build(size.width, size.height, onProgress).then(onReady, (e) => {
       console.error(e);
       onFail();
     });
